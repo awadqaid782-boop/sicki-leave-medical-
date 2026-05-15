@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>منصة إدارة المستندات</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eef5ff 0%, #f8fbff 45%, #ffffff 100%);
+            color: #1f2937;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .page {
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .center-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 460px;
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 32px 28px;
+            box-shadow: 0 18px 50px rgba(15, 23, 42, 0.14);
+            border-top: 7px solid #0056b3;
+        }
+
+        .brand-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 18px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #0056b3, #0d6efd);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 34px;
+            box-shadow: 0 12px 30px rgba(0, 86, 179, 0.25);
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin: 0;
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 30px;
+            margin-bottom: 10px;
+            color: #111827;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            line-height: 1.8;
+            font-size: 15px;
+            margin-bottom: 26px;
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #374151;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="file"] {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 14px;
+            font-size: 15px;
+            background: #f9fafb;
+            color: #111827;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #0056b3;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(0, 86, 179, 0.12);
+        }
+
+        button {
+            border: none;
+            border-radius: 14px;
+            padding: 14px 16px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.18s ease;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: #0056b3;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #004494;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-info {
+            background: #0d6efd;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #0b5ed7;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #bb2d3b;
+        }
+
+        .message {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .error {
+            background: #ffe5e5;
+            color: #b00020;
+        }
+
+        .success {
+            background: #e7f7ed;
+            color: #146c2e;
+        }
+
+        .info-message {
+            background: #eef7ff;
+            color: #0056b3;
+        }
+
+        .dashboard {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 22px 0 40px;
+        }
+
+        .top-header {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #0056b3, #0d6efd);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .header-title h1 {
+            font-size: 23px;
+            color: #111827;
+            margin-bottom: 5px;
+        }
+
+        .header-title p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            white-space: nowrap;
+            padding: 11px 16px;
+            border-radius: 999px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.07);
+            border: 1px solid #eef2f7;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: bold;
+            color: #0056b3;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 18px;
+        }
+
+        .panel {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+            border: 1px solid #eef2f7;
+        }
+
+        .panel h2 {
+            font-size: 21px;
+            margin-bottom: 8px;
+            color: #111827;
+        }
+
+        .panel-desc {
+            margin: 0 0 18px;
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .upload-box {
+            border: 2px dashed #b7d4f5;
+            background: #f8fbff;
+            border-radius: 20px;
+            padding: 18px;
+        }
+
+        .actions-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .result-box {
+            margin-top: 18px;
+            background: #eef7ff;
+            border: 1px solid #b7d4f5;
+            padding: 16px;
+            border-radius: 18px;
+        }
+
+        .result-title {
+            font-weight: bold;
+            color: #0056b3;
+            margin-bottom: 10px;
+        }
+
+        .result-link {
+            direction: ltr;
+            text-align: left;
+            background: white;
+            border: 1px solid #cfd8e3;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            overflow-x: auto;
+            white-space: nowrap;
+            margin-bottom: 10px;
+        }
+
+        .result-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .files-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .files-toolbar h2 {
+            margin: 0;
+        }
+
+        .small-btn {
+            padding: 10px 13px;
+            font-size: 13px;
+            border-radius: 12px;
+        }
+
+        .files-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .file-item {
+            border: 1px solid #e5e7eb;
+            background: #fbfdff;
+            border-radius: 18px;
+            padding: 15px;
+        }
+
+        .file-name {
+            font-size: 15px;
+            font-weight: bold;
+            color: #111827;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+
+        .file-meta {
+            display: grid;
+            gap: 7px;
+            margin-bottom: 12px;
+            color: #4b5563;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid #eef2f7;
+            padding-bottom: 6px;
+        }
+
+        .meta-row:last-child {
+            border-bottom: none;
+        }
+
+        .meta-label {
+            color: #6b7280;
+        }
+
+        .meta-value {
+            font-weight: bold;
+            color: #111827;
+            text-align: left;
+            direction: ltr;
+        }
+
+        .visits-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #eef7ff;
+            color: #0056b3;
+            border: 1px solid #b7d4f5;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-weight: bold;
+        }
+
+        .file-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .file-actions button {
+            font-size: 13px;
+            padding: 11px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #6b7280;
+            padding: 28px 12px;
+            border: 1px dashed #d1d5db;
+            border-radius: 18px;
+            background: #f9fafb;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 800px) {
+            .page {
+                padding: 14px;
+            }
+
+            .top-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .logout-btn {
+                width: 100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-actions,
+            .file-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .header-title h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loginPage" class="page center-page">
+        <div class="login-card">
+            <div class="brand-icon">📄</div>
+
+            <h1 class="login-title">تسجيل الدخول</h1>
+            <p class="subtitle">
+                أدخل بيانات الأدمن للدخول إلى منصة إدارة المستندات ورفع الملفات.
+            </p>
+
+            <div class="input-group">
+                <label for="username">اسم المستخدم</label>
+                <input type="text" id="username" placeholder="اكتب اسم المستخدم" />
+            </div>
+
+            <div class="input-group">
+                <label for="password">كلمة المرور</label>
+                <input type="password" id="password" placeholder="اكتب كلمة المرور" />
+            </div>
+
+            <button class="btn-primary btn-full" onclick="login()">
+                دخول المنصة
+            </button>
+
+            <div id="loginMessage"></div>
+        </div>
+    </div>
+
+    <div id="dashboardPage" class="page hidden">
+        <div class="dashboard">
+            <div class="top-header">
+                <div class="header-title">
+                    <div class="header-icon">📁</div>
+                    <div>
+                        <h1>منصة إدارة المستندات</h1>
+                        <p>مرحبًا، awadqaid782 — إدارة ورفع ملفات العرض</p>
+                    </div>
+                </div>
+
+                <button class="btn-danger logout-btn" onclick="logout()">
+                    تسجيل خروج
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">عدد الملفات</div>
+                    <div class="stat-value" id="totalFiles">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">إجمالي الزيارات</div>
+                    <div class="stat-value" id="totalVisits">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">حالة النظام</div>
+                    <div class="stat-value" style="color: #28a745">نشط</div>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="panel">
+                    <h2>تحميل مستند جديد</h2>
+                    <p class="panel-desc">
+                        اختر ملف PDF أو صورة، ثم أنشئ رابط عرض مباشر ونظيف.
+                    </p>
+
+                    <div class="upload-box">
+                        <div class="input-group">
+                            <label for="documentFile">اختيار الملف</label>
+                            <input type="file" id="documentFile" accept=".pdf,image/*" />
+                        </div>
+
+                        <div class="actions-row">
+                            <button class="btn-primary" onclick="uploadFile()">
+                                تحميل الملف وإنشاء الرابط
+                            </button>
+
+                            <button class="btn-secondary" onclick="loadPreviousFiles()">
+                                عرض الملفات السابقة
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="uploadMessage"></div>
+
+                    <div id="resultBox" class="result-box hidden">
+                        <div class="result-title">تم إنشاء رابط العرض بنجاح</div>
+                        <div id="resultLink" class="result-link"></div>
+
+                        <div class="result-actions">
+                            <button class="btn-success" onclick="copyCurrentLink()">
+                                نسخ الرابط
+                            </button>
+                            <button class="btn-info" onclick="viewCurrentFile()">
+                                عرض الملف
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="files-toolbar">
+                        <h2>الملفات السابقة</h2>
+                        <button class="btn-info small-btn" onclick="loadPreviousFiles()">
+                            تحديث
+                        </button>
+                    </div>
+
+                    <p class="panel-desc">
+                        تظهر هنا الملفات المرفوعة مع تاريخ الرفع وعدد زيارات الرابط.
+                    </p>
+
+                    <div id="previousFiles" class="files-list">
+                        <div class="empty-state">
+                            اضغط على زر “عرض الملفات السابقة” لعرض الملفات.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
